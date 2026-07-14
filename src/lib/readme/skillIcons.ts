@@ -95,3 +95,15 @@ export function skillIconImageUrl(names: string[], theme: string, perLine: numbe
   return `https://skillicons.dev/icons?${params.toString()}`;
 }
 
+// Matches skillicons.dev's own layout math (each icon is a 300-unit tile with
+// a 44-unit gutter, scaled down to a 48px icon) so we can size the <img> width
+// attribute correctly instead of guessing.
+const ICON_TILE = 300;
+const ICON_GUTTER = 44;
+const ICON_SCALE = 48 / (ICON_TILE - ICON_GUTTER);
+
+export function skillIconGridWidth(iconCount: number, perLine: number): number {
+  const columns = Math.max(1, Math.min(perLine, iconCount));
+  return Math.round((columns * ICON_TILE - ICON_GUTTER) * ICON_SCALE);
+}
+

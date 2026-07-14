@@ -5,7 +5,16 @@ export interface RenderContext {
   origin: string;
 }
 
-export type FieldKind = 'text' | 'textarea' | 'url' | 'number' | 'select' | 'color' | 'icon-picker' | 'social-picker';
+export type FieldKind =
+  | 'text'
+  | 'textarea'
+  | 'url'
+  | 'number'
+  | 'select'
+  | 'color'
+  | 'icon-picker'
+  | 'social-picker'
+  | 'range';
 
 export interface FieldOption {
   value: string;
@@ -20,6 +29,7 @@ export interface FieldSchema {
   options?: FieldOption[];
   min?: number;
   max?: number;
+  step?: number;
   /** Only show this field when the block's data satisfies this predicate (e.g. widget === 'langcard'). */
   showIf?: (data: Record<string, string>) => boolean;
 }

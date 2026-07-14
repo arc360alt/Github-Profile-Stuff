@@ -347,6 +347,28 @@ import { TEMPLATES } from '../lib/readme/templates';
     min-height: 60px;
   }
 
+  .range-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .range-field input[type='range'] {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 0;
+    accent-color: var(--accent-strong);
+  }
+
+  .range-value {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    min-width: 40px;
+    text-align: right;
+  }
+
   .raw-preview {
     white-space: pre-wrap;
     font-family: 'SF Mono', Menlo, Consolas, monospace;
@@ -449,6 +471,16 @@ import { TEMPLATES } from '../lib/readme/templates';
           field.min != null ? `min="${field.min}"` : ''
         } ${field.max != null ? `max="${field.max}"` : ''} placeholder="${escapeAttr(field.placeholder ?? '')}" />`;
         break;
+      case 'range': {
+        const rangeValue = value || '100';
+        control = `
+          <div class="range-field">
+            <input type="range" ${common} min="${field.min ?? 50}" max="${field.max ?? 150}" step="${field.step ?? 10}" value="${rangeValue}" />
+            <span class="range-value" data-range-value>${rangeValue}%</span>
+          </div>
+        `;
+        break;
+      }
       case 'icon-picker': {
         const selected = value ? value.split(',').map((s) => s.trim()).filter(Boolean) : [];
         const preview = selected
@@ -570,6 +602,10 @@ import { TEMPLATES } from '../lib/readme/templates';
     const block = blocks.find((b) => b.uid === uid);
     if (!block) return;
     block.data[key] = (target as HTMLInputElement | HTMLTextAreaElement).value;
+    if (target instanceof HTMLInputElement && target.type === 'range') {
+      const label = target.parentElement?.querySelector<HTMLElement>('[data-range-value]');
+      if (label) label.textContent = `${target.value}%`;
+    }
     persist();
     renderPreview();
   });

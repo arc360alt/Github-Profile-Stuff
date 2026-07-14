@@ -1,8 +1,23 @@
 import { DEFAULT_TECHSTACK_ICONS, WIDGETS, getWidget, type WidgetDef } from '../widgets';
 import { applyPlaceholders, escapeHtml } from './context';
-import { skillIconImageUrl } from './skillIcons';
+import { skillIconGridWidth, skillIconImageUrl } from './skillIcons';
 import { decodeSocialEntries, getSocialPlatform, resolveSocialUrl, socialBadgeUrl } from './socials';
 import type { BlockType, FieldSchema, RenderContext } from './types';
+
+const SIZE_FIELD: FieldSchema = {
+  key: 'scale',
+  label: 'Size',
+  kind: 'range',
+  min: 40,
+  max: 160,
+  step: 10,
+};
+
+/** Scales a widget's natural pixel width by a `scale` field's percentage (defaults to 100%). */
+function scaledWidth(naturalWidth: number, scaleRaw: string | undefined): number {
+  const pct = Number(scaleRaw) || 100;
+  return Math.max(60, Math.round(naturalWidth * (pct / 100)));
+}
 
 function shieldsBadgeUrl(label: string, message: string, color: string, style: string): string {
   const encode = (s: string) => s.trim().replace(/-/g, '--').replace(/\s+/g, '_');
@@ -49,6 +64,7 @@ function createWidgetBlockType(widget: WidgetDef): BlockType {
   if (widget.supportsDays) {
     fields.push({ key: 'days', label: 'Days', kind: 'number', min: 7, max: 90 });
   }
+  fields.push(SIZE_FIELD);
 
   return {
     id: widget.id,
@@ -58,16 +74,19 @@ function createWidgetBlockType(widget: WidgetDef): BlockType {
     defaultData: () => ({
       theme: 'dark',
       accent: '',
+      scale: '100',
       ...(widget.supportsHide ? { hide: '' } : {}),
       ...(widget.supportsDays ? { days: '' } : {}),
     }),
     toMarkdown: (data, ctx) => {
       const { url, alt } = buildWidgetUrl(widget, data, ctx);
-      return `![${alt}](${url})`;
+      const width = scaledWidth(widget.width, data.scale);
+      return `<img src="${url}" alt="${escapeHtml(alt)}" width="${width}" />`;
     },
     toHtml: (data, ctx) => {
       const { url, alt } = buildWidgetUrl(widget, data, ctx);
-      return `<img src="${url}" alt="${escapeHtml(alt)}" style="max-width:100%" />`;
+      const width = scaledWidth(widget.width, data.scale);
+      return `<img src="${url}" alt="${escapeHtml(alt)}" width="${width}" />`;
     },
   };
 }
@@ -138,15 +157,20 @@ export const BLOCK_TYPES: BlockType[] = [
         max: 90,
         showIf: (data) => getWidget(data.widget || EMBEDDABLE_WIDGETS[0].id).supportsDays === true,
       },
+      SIZE_FIELD,
     ],
-    defaultData: () => ({ widget: 'commitgraph', theme: 'dark', accent: '', hide: '', days: '' }),
+    defaultData: () => ({ widget: 'commitgraph', theme: 'dark', accent: '', hide: '', days: '', scale: '100' }),
     toMarkdown: (data, ctx) => {
+      const widget = getWidget(data.widget || EMBEDDABLE_WIDGETS[0].id);
       const { url, alt } = buildEmbedUrl(data, ctx);
-      return `![${alt}](${url})`;
+      const width = scaledWidth(widget.width, data.scale);
+      return `<img src="${url}" alt="${escapeHtml(alt)}" width="${width}" />`;
     },
     toHtml: (data, ctx) => {
+      const widget = getWidget(data.widget || EMBEDDABLE_WIDGETS[0].id);
       const { url, alt } = buildEmbedUrl(data, ctx);
-      return `<img src="${url}" alt="${escapeHtml(alt)}" style="max-width:100%" />`;
+      const width = scaledWidth(widget.width, data.scale);
+      return `<img src="${url}" alt="${escapeHtml(alt)}" width="${width}" />`;
     },
   },
   ...EMBEDDABLE_WIDGETS.map(createWidgetBlockType),
@@ -166,22 +190,27 @@ export const BLOCK_TYPES: BlockType[] = [
         ],
       },
       { key: 'perline', label: 'Icons per row', kind: 'number', min: 1, max: 20 },
+      SIZE_FIELD,
     ],
-    defaultData: () => ({ icons: DEFAULT_TECHSTACK_ICONS, theme: 'dark', perline: '8' }),
+    defaultData: () => ({ icons: DEFAULT_TECHSTACK_ICONS, theme: 'dark', perline: '8', scale: '100' }),
     toMarkdown: (data, ctx) => {
       const names = data.icons.split(',').map((s) => s.trim()).filter(Boolean);
       if (names.length === 0) return '';
+      const perline = Number(data.perline) || 8;
       const url = new URL('/techstack', ctx.origin || 'https://your-domain.com');
       url.searchParams.set('icons', names.join(','));
       url.searchParams.set('theme', data.theme || 'dark');
-      if (data.perline) url.searchParams.set('perline', data.perline);
-      return `![Tech Stack](${url.toString()})`;
+      url.searchParams.set('perline', String(perline));
+      const width = scaledWidth(skillIconGridWidth(names.length, perline), data.scale);
+      return `<img src="${url.toString()}" alt="Tech Stack" width="${width}" />`;
     },
     toHtml: (data) => {
       const names = data.icons.split(',').map((s) => s.trim()).filter(Boolean);
       if (names.length === 0) return '<p class="muted">No icons selected yet.</p>';
-      const url = skillIconImageUrl(names, data.theme || 'dark', Number(data.perline) || 8);
-      return `<img src="${url}" alt="Tech Stack" />`;
+      const perline = Number(data.perline) || 8;
+      const url = skillIconImageUrl(names, data.theme || 'dark', perline);
+      const width = scaledWidth(skillIconGridWidth(names.length, perline), data.scale);
+      return `<img src="${url}" alt="Tech Stack" width="${width}" />`;
     },
   },
   {

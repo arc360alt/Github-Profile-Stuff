@@ -162,6 +162,13 @@ homepage, linked from the navbar and from a CTA button below the widget grid.
     own block here too. There's also a generic **Widget Embed (any)** block
     with a dropdown, kept around for switching a single block between
     widgets without re-adding one.
+  - Every widget block (plus the generic embed and Tech Stack Icons) has a
+    **Size** slider (40%-160% of the widget's natural width). Since Markdown's
+    `![]()` syntax can't set an image's display size, these blocks emit a raw
+    `<img width="…">` tag instead — GitHub renders that fine — with the pixel
+    width computed from each widget's real dimensions (and, for Tech Stack
+    Icons, from skillicons.dev's own icon-grid layout math, replicated in
+    `skillIconGridWidth()`), so 100% always matches the widget's actual size.
   - **Tech Stack Icons** opens a searchable picker (`src/lib/readme/skillIcons.ts`)
     over ~240 language/framework/tool icons from skillicons.dev; click to
     toggle each one, then it renders via the `/techstack` widget.
