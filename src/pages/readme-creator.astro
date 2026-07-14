@@ -522,9 +522,9 @@ import { TEMPLATES } from '../lib/readme/templates';
     const type = getBlockType(block.typeId);
     const fieldsHtml = type.fields.map((f) => renderField(block.uid, f, block.data)).join('');
     return `
-      <div class="block-card" draggable="true" data-uid="${block.uid}">
+      <div class="block-card" data-uid="${block.uid}">
         <div class="block-card-header">
-          <span class="drag-handle" title="Drag to reorder">⠿</span>
+          <span class="drag-handle" draggable="true" title="Drag to reorder">⠿</span>
           <span class="block-type-label">${type.label}</span>
           <div class="block-card-actions">
             <button type="button" data-action="move-up" data-uid="${block.uid}" ${index === 0 ? 'disabled' : ''} title="Move up">↑</button>
@@ -675,6 +675,7 @@ import { TEMPLATES } from '../lib/readme/templates';
     if (!card) return;
     dragUid = card.dataset.uid ?? null;
     card.classList.add('dragging');
+    (event as DragEvent).dataTransfer?.setDragImage(card, 20, 20);
   });
 
   blockListEl.addEventListener('dragend', (event) => {
