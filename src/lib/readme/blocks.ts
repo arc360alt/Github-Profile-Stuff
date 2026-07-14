@@ -1,8 +1,8 @@
-import { DEFAULT_TECHSTACK_ICONS, WIDGETS, getWidget } from '../widgets';
+import { DEFAULT_TECHSTACK_ICONS, WIDGETS, getWidget, type WidgetDef } from '../widgets';
 import { applyPlaceholders, escapeHtml } from './context';
 import { skillIconImageUrl } from './skillIcons';
 import { decodeSocialEntries, getSocialPlatform, resolveSocialUrl, socialBadgeUrl } from './socials';
-import type { BlockType, RenderContext } from './types';
+import type { BlockType, FieldSchema, RenderContext } from './types';
 
 function shieldsBadgeUrl(label: string, message: string, color: string, style: string): string {
   const encode = (s: string) => s.trim().replace(/-/g, '--').replace(/\s+/g, '_');
@@ -14,8 +14,7 @@ function shieldsBadgeUrl(label: string, message: string, color: string, style: s
 // generic embed assumes a single ghname-driven image, which neither provides.
 const EMBEDDABLE_WIDGETS = WIDGETS.filter((w) => !w.configType);
 
-function buildEmbedUrl(data: Record<string, string>, ctx: RenderContext): { url: string; alt: string } {
-  const widget = getWidget(data.widget || EMBEDDABLE_WIDGETS[0].id);
+function buildWidgetUrl(widget: WidgetDef, data: Record<string, string>, ctx: RenderContext): { url: string; alt: string } {
   const url = new URL(widget.path, ctx.origin || 'https://your-domain.com');
   url.searchParams.set('ghname', ctx.username || 'your-username');
   url.searchParams.set('theme', data.theme || 'dark');
@@ -23,6 +22,54 @@ function buildEmbedUrl(data: Record<string, string>, ctx: RenderContext): { url:
   if (widget.supportsHide && data.hide) url.searchParams.set('hide', data.hide);
   if (widget.supportsDays && data.days) url.searchParams.set('days', data.days);
   return { url: url.toString(), alt: `${widget.title} for ${ctx.username || 'your-username'}` };
+}
+
+function buildEmbedUrl(data: Record<string, string>, ctx: RenderContext): { url: string; alt: string } {
+  const widget = getWidget(data.widget || EMBEDDABLE_WIDGETS[0].id);
+  return buildWidgetUrl(widget, data, ctx);
+}
+
+/** One dedicated, directly-addable block type per GitHub-data widget (e.g. "Achievements", "Streak Card"). */
+function createWidgetBlockType(widget: WidgetDef): BlockType {
+  const fields: FieldSchema[] = [
+    {
+      key: 'theme',
+      label: 'Theme',
+      kind: 'select',
+      options: [
+        { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
+      ],
+    },
+    { key: 'accent', label: 'Accent color (optional)', kind: 'color' },
+  ];
+  if (widget.supportsHide) {
+    fields.push({ key: 'hide', label: 'Hide languages (comma-separated)', kind: 'text', placeholder: 'e.g. HTML, CSS' });
+  }
+  if (widget.supportsDays) {
+    fields.push({ key: 'days', label: 'Days', kind: 'number', min: 7, max: 90 });
+  }
+
+  return {
+    id: widget.id,
+    label: widget.title,
+    description: widget.description,
+    fields,
+    defaultData: () => ({
+      theme: 'dark',
+      accent: '',
+      ...(widget.supportsHide ? { hide: '' } : {}),
+      ...(widget.supportsDays ? { days: '' } : {}),
+    }),
+    toMarkdown: (data, ctx) => {
+      const { url, alt } = buildWidgetUrl(widget, data, ctx);
+      return `![${alt}](${url})`;
+    },
+    toHtml: (data, ctx) => {
+      const { url, alt } = buildWidgetUrl(widget, data, ctx);
+      return `<img src="${url}" alt="${escapeHtml(alt)}" style="max-width:100%" />`;
+    },
+  };
 }
 
 export const BLOCK_TYPES: BlockType[] = [
@@ -57,8 +104,8 @@ export const BLOCK_TYPES: BlockType[] = [
   },
   {
     id: 'embed',
-    label: 'Widget Embed',
-    description: 'One of this site\'s live GitHub stat widgets.',
+    label: 'Widget Embed (any)',
+    description: 'Pick any of this site\'s GitHub widgets from one dropdown — handy if you want to swap between them without adding a new block. Each widget also has its own dedicated block below.',
     fields: [
       {
         key: 'widget',
@@ -102,6 +149,7 @@ export const BLOCK_TYPES: BlockType[] = [
       return `<img src="${url}" alt="${escapeHtml(alt)}" style="max-width:100%" />`;
     },
   },
+  ...EMBEDDABLE_WIDGETS.map(createWidgetBlockType),
   {
     id: 'techstack',
     label: 'Tech Stack Icons',

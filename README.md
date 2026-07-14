@@ -149,13 +149,19 @@ homepage, linked from the navbar and from a CTA button below the widget grid.
   `TEMPLATES` array there — it needs an `id`, `name`, `description`, and a
   `build()` function returning an ordered list of blocks. It shows up in the
   editor's template picker automatically.
-- **Blocks** — the README is modeled as an ordered list of typed blocks
-  (heading, paragraph, widget embed, tech-stack icons, social links, image,
-  badge, list, code, divider, raw markdown), defined in
-  `src/lib/readme/blocks.ts`. Each block type declares its own form fields and
-  how to render itself as both Markdown (for export) and HTML (for the live
-  preview) — add a new block type by adding one entry to the `BLOCK_TYPES`
-  array.
+- **Blocks** — the README is modeled as an ordered list of typed blocks,
+  defined in `src/lib/readme/blocks.ts`. Each block type declares its own form
+  fields and how to render itself as both Markdown (for export) and HTML (for
+  the live preview) — add a new block type by adding one entry to the
+  `BLOCK_TYPES` array.
+  - **Every GitHub-data widget has its own dedicated, directly-addable block**
+    (Commit Graph, Streak Card, Top Languages, Repository Stats,
+    Achievements, Top Contributed Repo) — these are generated from the
+    `WIDGETS` registry by `createWidgetBlockType()` rather than hand-written,
+    so adding a new widget to `src/lib/widgets.ts` automatically gives it its
+    own block here too. There's also a generic **Widget Embed (any)** block
+    with a dropdown, kept around for switching a single block between
+    widgets without re-adding one.
   - **Tech Stack Icons** opens a searchable picker (`src/lib/readme/skillIcons.ts`)
     over ~240 language/framework/tool icons from skillicons.dev; click to
     toggle each one, then it renders via the `/techstack` widget.
@@ -163,8 +169,10 @@ homepage, linked from the navbar and from a CTA button below the widget grid.
     platforms (GitHub, X, LinkedIn, Instagram, YouTube, Discord, etc.) — fill
     in a username/handle/URL for the ones you want, and it renders clickable
     shields.io badges with each platform's brand icon and color.
-  - Both pickers are also available directly from the homepage's Tech Stack
-    and Social Links widget cards via a "Configure" button, so you don't have
+  - Plus the generic building blocks: heading, paragraph, image, badge, list,
+    code, divider, and raw Markdown as an escape hatch.
+  - The Tech Stack and Social Links pickers are also available directly from
+    the homepage's widget cards via a "Configure" button, so you don't have
     to go through the README Creator just to grab one embeddable image/badge
     row.
 - **Personalization** — entering a GitHub username and clicking "Load GitHub

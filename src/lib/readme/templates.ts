@@ -20,9 +20,9 @@ export const TEMPLATES: Template[] = [
       block('heading', { level: '1', text: "Hi, I'm {{name}} 👋" }),
       block('paragraph', { text: '{{bio}}' }),
       block('heading', { level: '2', text: 'GitHub Stats' }),
-      block('embed', { widget: 'commitgraph', theme: 'dark' }),
-      block('embed', { widget: 'streakcard', theme: 'dark' }),
-      block('embed', { widget: 'langcard', theme: 'dark' }),
+      block('commitgraph'),
+      block('streakcard'),
+      block('langcard'),
     ],
   },
   {
@@ -32,10 +32,10 @@ export const TEMPLATES: Template[] = [
     build: () => [
       block('heading', { level: '1', text: "{{name}}'s Dashboard" }),
       block('paragraph', { text: '{{bio}}' }),
-      block('embed', { widget: 'badgecard', theme: 'dark' }),
-      block('embed', { widget: 'repocard', theme: 'dark' }),
-      block('embed', { widget: 'toprepocard', theme: 'dark' }),
-      block('embed', { widget: 'commitgraph', theme: 'dark' }),
+      block('badgecard'),
+      block('repocard'),
+      block('toprepocard'),
+      block('commitgraph'),
     ],
   },
   {
@@ -50,15 +50,15 @@ export const TEMPLATES: Template[] = [
       block('heading', { level: '3', text: 'Connect with me' }),
       block('socials'),
       block('divider'),
-      block('embed', { widget: 'streakcard', theme: 'dark' }),
-      block('embed', { widget: 'langcard', theme: 'dark' }),
+      block('streakcard'),
+      block('langcard'),
     ],
   },
   {
     id: 'minimalist',
     name: 'Minimalist',
     description: 'Just a name and one stat card — nothing else.',
-    build: () => [block('heading', { level: '2', text: '{{name}}' }), block('embed', { widget: 'streakcard' })],
+    build: () => [block('heading', { level: '2', text: '{{name}}' }), block('streakcard')],
   },
 ];
 
