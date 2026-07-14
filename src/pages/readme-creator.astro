@@ -1,0 +1,726 @@
+---
+import Layout from '../components/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { BLOCK_TYPES } from '../lib/readme/blocks';
+import { TEMPLATES } from '../lib/readme/templates';
+---
+
+<Layout
+  title="GitHub Profile README Creator"
+  description="Build your GitHub profile README from templates, drop in live stat widgets, and export it in one click."
+>
+  <Navbar />
+
+  <section class="container page-header">
+    <h1>Profile README Creator</h1>
+    <p class="secondary lead">
+      Build the special README that shows up on your GitHub profile page. Start from a template,
+      personalize it with your GitHub info, drop in the widgets from this site, and export it when
+      you're done.
+    </p>
+  </section>
+
+  <section class="container toolbar">
+    <div class="toolbar-row">
+      <label class="toolbar-field">
+        <span>GitHub username</span>
+        <input id="rc-username" type="text" placeholder="your-github-username" />
+      </label>
+      <button id="rc-load-profile" type="button" class="btn-ghost">Load GitHub info</button>
+      <span id="rc-profile-status" class="muted small"></span>
+    </div>
+
+    <div class="toolbar-row">
+      <label class="toolbar-field">
+        <span>Template</span>
+        <select id="rc-template-select">
+          {TEMPLATES.map((t) => <option value={t.id}>{t.name}</option>)}
+        </select>
+      </label>
+      <button id="rc-load-template" type="button" class="btn-ghost">Load template</button>
+
+      <label class="toolbar-field">
+        <span>Add block</span>
+        <select id="rc-add-block-select">
+          {BLOCK_TYPES.map((b) => <option value={b.id}>{b.label}</option>)}
+        </select>
+      </label>
+      <button id="rc-add-block" type="button" class="btn-ghost">+ Add block</button>
+    </div>
+  </section>
+
+  <section class="container editor-grid">
+    <div class="editor-pane">
+      <h2>Blocks</h2>
+      <div id="rc-block-list" class="block-list"></div>
+    </div>
+
+    <div class="preview-pane">
+      <div class="preview-header">
+        <h2>Preview</h2>
+        <div class="preview-tabs">
+          <button type="button" class="tab-btn active" data-tab="rendered">Rendered</button>
+          <button type="button" class="tab-btn" data-tab="markdown">Markdown</button>
+        </div>
+      </div>
+      <div id="rc-preview-rendered" class="preview-surface card"></div>
+      <textarea id="rc-preview-markdown" class="preview-surface preview-markdown" readonly></textarea>
+    </div>
+  </section>
+
+  <section class="container export-bar">
+    <button id="rc-copy-markdown" type="button" class="btn">Copy Markdown</button>
+    <button id="rc-download" type="button" class="btn-ghost">Download README.md</button>
+    <span id="rc-export-feedback" class="muted small"></span>
+  </section>
+
+  <Footer />
+
+  <div id="rc-icon-modal" class="icon-modal" hidden>
+    <div class="icon-modal-dialog">
+      <div class="icon-modal-header">
+        <h3>Select your tech stack</h3>
+        <button type="button" id="rc-icon-modal-close" class="btn-ghost" aria-label="Close">✕</button>
+      </div>
+      <input id="rc-icon-search" type="text" placeholder="Search icons (e.g. react, docker, figma)…" />
+      <p id="rc-icon-count" class="muted small">0 selected</p>
+      <div id="rc-icon-grid" class="icon-grid"></div>
+      <div class="icon-modal-footer">
+        <button type="button" id="rc-icon-modal-done" class="btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rc-social-modal" class="icon-modal" hidden>
+    <div class="icon-modal-dialog">
+      <div class="icon-modal-header">
+        <h3>Add your socials</h3>
+        <button type="button" id="rc-social-modal-close" class="btn-ghost" aria-label="Close">✕</button>
+      </div>
+      <p class="muted small">Fill in a username, handle, or full URL for each profile you want to show. Leave the rest blank.</p>
+      <div id="rc-social-list" class="social-list"></div>
+      <div class="icon-modal-footer">
+        <button type="button" id="rc-social-modal-done" class="btn">Done</button>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 48px 0 8px;
+  }
+
+  h1 {
+    font-size: clamp(26px, 3.6vw, 38px);
+    margin: 0 0 12px;
+  }
+
+  .lead {
+    max-width: 680px;
+    font-size: 15px;
+    margin: 0;
+  }
+
+  .toolbar {
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .toolbar-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .toolbar-field input,
+  .toolbar-field select {
+    min-width: 220px;
+  }
+
+  .editor-grid {
+    padding: 8px 0 32px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .editor-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .editor-pane h2,
+  .preview-header h2 {
+    font-size: 16px;
+    margin: 0 0 12px;
+  }
+
+  .block-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 120px;
+  }
+
+  .empty-state {
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .preview-tabs {
+    display: flex;
+    gap: 6px;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .tab-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .preview-surface {
+    display: none;
+  }
+
+  .preview-surface.visible {
+    display: block;
+  }
+
+  #rc-preview-rendered {
+    min-height: 300px;
+    overflow-x: auto;
+  }
+
+  #rc-preview-rendered :global(img) {
+    max-width: 100%;
+  }
+
+  .preview-markdown {
+    width: 100%;
+    min-height: 300px;
+    background: #0a0c1a;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+    padding: 16px;
+    resize: vertical;
+  }
+
+  .export-bar {
+    padding: 0 0 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .small {
+    font-size: 12px;
+  }
+</style>
+
+<style is:global>
+  .block-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .block-card.drag-over {
+    border-color: var(--accent-strong);
+  }
+
+  .block-card.dragging {
+    opacity: 0.5;
+  }
+
+  .block-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .drag-handle {
+    cursor: grab;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .block-type-label {
+    font-weight: 700;
+    font-size: 13px;
+    flex: 1;
+  }
+
+  .block-card-actions {
+    display: flex;
+    gap: 4px;
+  }
+
+  .block-card-actions button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .block-card-actions button:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .block-card-actions button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .block-card-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+
+  .raw-preview {
+    white-space: pre-wrap;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+    background: #0a0c1a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+</style>
+
+<script>
+  import { getBlockType } from '../lib/readme/blocks';
+  import { getTemplate } from '../lib/readme/templates';
+  import { fetchPublicProfile } from '../lib/readme/context';
+  import { createIconPicker } from '../lib/readme/iconPicker';
+  import { createSocialPicker } from '../lib/readme/socialPicker';
+  import { SOCIAL_PLATFORMS, decodeSocialEntries, socialBadgeUrl } from '../lib/readme/socials';
+  import type { BlockInstance } from '../lib/readme/types';
+  import type { FieldSchema } from '../lib/readme/types';
+
+  const DRAFT_KEY = 'gh-readme-creator-draft';
+  const WIDGETS_USERNAME_KEY = 'gh-widgets-username';
+
+  const usernameInput = document.getElementById('rc-username') as HTMLInputElement;
+  const loadProfileBtn = document.getElementById('rc-load-profile') as HTMLButtonElement;
+  const profileStatus = document.getElementById('rc-profile-status') as HTMLElement;
+  const templateSelect = document.getElementById('rc-template-select') as HTMLSelectElement;
+  const loadTemplateBtn = document.getElementById('rc-load-template') as HTMLButtonElement;
+  const addBlockSelect = document.getElementById('rc-add-block-select') as HTMLSelectElement;
+  const addBlockBtn = document.getElementById('rc-add-block') as HTMLButtonElement;
+  const blockListEl = document.getElementById('rc-block-list') as HTMLElement;
+  const previewRendered = document.getElementById('rc-preview-rendered') as HTMLElement;
+  const previewMarkdown = document.getElementById('rc-preview-markdown') as HTMLTextAreaElement;
+  const tabButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
+  const copyBtn = document.getElementById('rc-copy-markdown') as HTMLButtonElement;
+  const downloadBtn = document.getElementById('rc-download') as HTMLButtonElement;
+  const exportFeedback = document.getElementById('rc-export-feedback') as HTMLElement;
+
+  const iconPicker = createIconPicker({
+    modal: document.getElementById('rc-icon-modal') as HTMLElement,
+    closeBtn: document.getElementById('rc-icon-modal-close') as HTMLButtonElement,
+    doneBtn: document.getElementById('rc-icon-modal-done') as HTMLButtonElement,
+    search: document.getElementById('rc-icon-search') as HTMLInputElement,
+    grid: document.getElementById('rc-icon-grid') as HTMLElement,
+    count: document.getElementById('rc-icon-count') as HTMLElement,
+  });
+
+  const socialPicker = createSocialPicker({
+    modal: document.getElementById('rc-social-modal') as HTMLElement,
+    closeBtn: document.getElementById('rc-social-modal-close') as HTMLButtonElement,
+    doneBtn: document.getElementById('rc-social-modal-done') as HTMLButtonElement,
+    list: document.getElementById('rc-social-list') as HTMLElement,
+  });
+
+  let blocks: BlockInstance[] = [];
+  let profileState = { name: '', bio: '' };
+  let dragUid: string | null = null;
+
+  function currentContext() {
+    return {
+      username: usernameInput.value.trim(),
+      name: profileState.name,
+      bio: profileState.bio,
+      origin: window.location.origin,
+    };
+  }
+
+  function persist() {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ username: usernameInput.value, blocks, profileState }),
+    );
+  }
+
+  function escapeAttr(value: string): string {
+    return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function renderField(uid: string, field: FieldSchema, data: Record<string, string>): string {
+    if (field.showIf && !field.showIf(data)) return '';
+    const value = data[field.key] ?? '';
+    const common = `data-uid="${uid}" data-key="${field.key}"`;
+
+    let control = '';
+    switch (field.kind) {
+      case 'textarea':
+        control = `<textarea ${common} placeholder="${escapeAttr(field.placeholder ?? '')}">${escapeAttr(value)}</textarea>`;
+        break;
+      case 'select':
+        control = `<select ${common}>${(field.options ?? [])
+          .map((o) => `<option value="${o.value}" ${o.value === value ? 'selected' : ''}>${o.label}</option>`)
+          .join('')}</select>`;
+        break;
+      case 'color':
+        control = `<input type="color" ${common} value="${value || '#8ab4f8'}" />`;
+        break;
+      case 'number':
+        control = `<input type="number" ${common} value="${escapeAttr(value)}" ${
+          field.min != null ? `min="${field.min}"` : ''
+        } ${field.max != null ? `max="${field.max}"` : ''} placeholder="${escapeAttr(field.placeholder ?? '')}" />`;
+        break;
+      case 'icon-picker': {
+        const selected = value ? value.split(',').map((s) => s.trim()).filter(Boolean) : [];
+        const preview = selected
+          .slice(0, 14)
+          .map((name) => `<img src="https://skillicons.dev/icons?i=${encodeURIComponent(name)}" alt="${name}" loading="lazy" />`)
+          .join('');
+        const more = selected.length > 14 ? `<span class="muted small">+${selected.length - 14} more</span>` : '';
+        control = `
+          <button type="button" class="btn-ghost" data-action="open-icon-picker" data-uid="${uid}">
+            ${selected.length ? `${selected.length} icon${selected.length === 1 ? '' : 's'} selected — change` : 'Select icons'}
+          </button>
+          <div class="icon-picker-preview">${preview}${more}</div>
+        `;
+        break;
+      }
+      case 'social-picker': {
+        const entries = decodeSocialEntries(value);
+        const preview = entries
+          .map(({ platformId }) => SOCIAL_PLATFORMS.find((p) => p.id === platformId))
+          .filter((p): p is (typeof SOCIAL_PLATFORMS)[number] => Boolean(p))
+          .map((platform) => `<img src="${socialBadgeUrl(platform, 'flat')}" alt="${platform.label}" />`)
+          .join(' ');
+        control = `
+          <button type="button" class="btn-ghost" data-action="open-social-picker" data-uid="${uid}">
+            ${entries.length ? `${entries.length} social${entries.length === 1 ? '' : 's'} added — change` : 'Add socials'}
+          </button>
+          <div class="icon-picker-preview social-picker-preview">${preview}</div>
+        `;
+        break;
+      }
+      default:
+        control = `<input type="text" ${common} value="${escapeAttr(value)}" placeholder="${escapeAttr(field.placeholder ?? '')}" />`;
+    }
+
+    return `<label class="field"><span>${field.label}</span>${control}</label>`;
+  }
+
+  function renderBlockCard(block: BlockInstance, index: number, total: number): string {
+    const type = getBlockType(block.typeId);
+    const fieldsHtml = type.fields.map((f) => renderField(block.uid, f, block.data)).join('');
+    return `
+      <div class="block-card" draggable="true" data-uid="${block.uid}">
+        <div class="block-card-header">
+          <span class="drag-handle" title="Drag to reorder">⠿</span>
+          <span class="block-type-label">${type.label}</span>
+          <div class="block-card-actions">
+            <button type="button" data-action="move-up" data-uid="${block.uid}" ${index === 0 ? 'disabled' : ''} title="Move up">↑</button>
+            <button type="button" data-action="move-down" data-uid="${block.uid}" ${index === total - 1 ? 'disabled' : ''} title="Move down">↓</button>
+            <button type="button" data-action="delete" data-uid="${block.uid}" title="Delete">✕</button>
+          </div>
+        </div>
+        <div class="block-card-fields">${fieldsHtml || '<p class="muted small">No settings for this block.</p>'}</div>
+      </div>
+    `;
+  }
+
+  function renderBlockList() {
+    blockListEl.innerHTML = blocks.length
+      ? blocks.map((b, i) => renderBlockCard(b, i, blocks.length)).join('')
+      : `<p class="empty-state muted">No blocks yet — load a template above or use "Add block" to start.</p>`;
+  }
+
+  function renderPreview() {
+    const ctx = currentContext();
+    const html = blocks.map((b) => getBlockType(b.typeId).toHtml(b.data, ctx)).join('\n');
+    previewRendered.innerHTML = html || '<p class="muted">Your preview will appear here.</p>';
+
+    const markdown = blocks.map((b) => getBlockType(b.typeId).toMarkdown(b.data, ctx)).join('\n\n');
+    previewMarkdown.value = markdown;
+  }
+
+  function renderAll() {
+    renderBlockList();
+    renderPreview();
+  }
+
+  // --- Template & block loading ---
+
+  loadTemplateBtn.addEventListener('click', () => {
+    if (blocks.length > 0 && !confirm('This replaces your current blocks. Continue?')) return;
+    const template = getTemplate(templateSelect.value);
+    blocks = template.build().map((b) => ({ uid: crypto.randomUUID(), ...b }));
+    persist();
+    renderAll();
+  });
+
+  addBlockBtn.addEventListener('click', () => {
+    const type = getBlockType(addBlockSelect.value);
+    blocks.push({ uid: crypto.randomUUID(), typeId: type.id, data: type.defaultData() });
+    persist();
+    renderAll();
+  });
+
+  // --- GitHub profile personalization ---
+
+  loadProfileBtn.addEventListener('click', async () => {
+    const username = usernameInput.value.trim();
+    if (!username) return;
+    profileStatus.textContent = 'Loading…';
+    try {
+      const profile = await fetchPublicProfile(username);
+      profileState = { name: profile.name ?? profile.login, bio: profile.bio ?? '' };
+      profileStatus.textContent = `Loaded ${profile.name ?? profile.login}`;
+      localStorage.setItem(WIDGETS_USERNAME_KEY, username);
+      persist();
+      renderPreview();
+    } catch (err) {
+      profileStatus.textContent = err instanceof Error ? err.message : 'Failed to load profile.';
+    }
+  });
+
+  // --- Field edits (delegated) ---
+
+  blockListEl.addEventListener('input', (event) => {
+    const target = event.target as HTMLElement;
+    const uid = target.dataset.uid;
+    const key = target.dataset.key;
+    if (!uid || !key) return;
+    const block = blocks.find((b) => b.uid === uid);
+    if (!block) return;
+    block.data[key] = (target as HTMLInputElement | HTMLTextAreaElement).value;
+    persist();
+    renderPreview();
+  });
+
+  blockListEl.addEventListener('change', (event) => {
+    const target = event.target as HTMLElement;
+    const uid = target.dataset.uid;
+    const key = target.dataset.key;
+    if (uid && key) {
+      const block = blocks.find((b) => b.uid === uid);
+      if (block) block.data[key] = (target as HTMLInputElement | HTMLSelectElement).value;
+    }
+    persist();
+    if (target.tagName === 'SELECT') renderBlockList();
+    renderPreview();
+  });
+
+  // --- Block actions: move / delete (delegated) ---
+
+  blockListEl.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+    if (!button) return;
+    const uid = button.dataset.uid;
+
+    if (button.dataset.action === 'open-icon-picker') {
+      const block = blocks.find((b) => b.uid === uid);
+      if (block) {
+        iconPicker.open(block.data.icons ?? '', (icons) => {
+          block.data.icons = icons.join(',');
+          persist();
+          renderAll();
+        });
+      }
+      return;
+    }
+
+    if (button.dataset.action === 'open-social-picker') {
+      const block = blocks.find((b) => b.uid === uid);
+      if (block) {
+        socialPicker.open(block.data.entries ?? '', (entriesCsv) => {
+          block.data.entries = entriesCsv;
+          persist();
+          renderAll();
+        });
+      }
+      return;
+    }
+
+    const idx = blocks.findIndex((b) => b.uid === uid);
+    if (idx === -1) return;
+
+    if (button.dataset.action === 'delete') blocks.splice(idx, 1);
+    if (button.dataset.action === 'move-up' && idx > 0) {
+      [blocks[idx - 1], blocks[idx]] = [blocks[idx], blocks[idx - 1]];
+    }
+    if (button.dataset.action === 'move-down' && idx < blocks.length - 1) {
+      [blocks[idx + 1], blocks[idx]] = [blocks[idx], blocks[idx + 1]];
+    }
+    persist();
+    renderAll();
+  });
+
+  // --- Drag-and-drop reordering ---
+
+  blockListEl.addEventListener('dragstart', (event) => {
+    const card = (event.target as HTMLElement).closest<HTMLElement>('.block-card');
+    if (!card) return;
+    dragUid = card.dataset.uid ?? null;
+    card.classList.add('dragging');
+  });
+
+  blockListEl.addEventListener('dragend', (event) => {
+    (event.target as HTMLElement).closest('.block-card')?.classList.remove('dragging');
+    blockListEl.querySelectorAll('.block-card').forEach((c) => c.classList.remove('drag-over'));
+    dragUid = null;
+  });
+
+  blockListEl.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    const card = (event.target as HTMLElement).closest<HTMLElement>('.block-card');
+    if (!card || card.dataset.uid === dragUid) return;
+    blockListEl.querySelectorAll('.block-card').forEach((c) => c.classList.remove('drag-over'));
+    card.classList.add('drag-over');
+  });
+
+  blockListEl.addEventListener('drop', (event) => {
+    event.preventDefault();
+    const card = (event.target as HTMLElement).closest<HTMLElement>('.block-card');
+    if (!card || !dragUid) return;
+    const overUid = card.dataset.uid;
+    const fromIdx = blocks.findIndex((b) => b.uid === dragUid);
+    const toIdx = blocks.findIndex((b) => b.uid === overUid);
+    if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+    const [moved] = blocks.splice(fromIdx, 1);
+    blocks.splice(toIdx, 0, moved);
+    persist();
+    renderAll();
+  });
+
+  // --- Preview tabs ---
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tabButtons.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      previewRendered.classList.toggle('visible', tab === 'rendered');
+      previewMarkdown.classList.toggle('visible', tab === 'markdown');
+    });
+  });
+
+  // --- Export ---
+
+  copyBtn.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(previewMarkdown.value);
+    exportFeedback.textContent = 'Copied!';
+    setTimeout(() => (exportFeedback.textContent = ''), 1500);
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    const blob = new Blob([previewMarkdown.value], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'README.md';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  usernameInput.addEventListener('input', () => {
+    persist();
+    renderPreview();
+  });
+
+  // --- Boot ---
+
+  previewRendered.classList.add('visible');
+
+  const savedDraft = localStorage.getItem(DRAFT_KEY);
+  if (savedDraft) {
+    try {
+      const parsed = JSON.parse(savedDraft);
+      usernameInput.value = parsed.username ?? '';
+      blocks = Array.isArray(parsed.blocks) ? parsed.blocks : [];
+      profileState = parsed.profileState ?? { name: '', bio: '' };
+    } catch {
+      // ignore corrupt draft
+    }
+  } else {
+    usernameInput.value = localStorage.getItem(WIDGETS_USERNAME_KEY) ?? '';
+  }
+
+  renderAll();
+</script>

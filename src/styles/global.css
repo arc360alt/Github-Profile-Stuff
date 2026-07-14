@@ -1,0 +1,271 @@
+:root {
+  --bg: #0d0f1f;
+  --surface: #161a35;
+  --surface-raised: #1c2144;
+  --border: rgba(255, 255, 255, 0.1);
+  --text-primary: #eef2ff;
+  --text-secondary: #c3cbef;
+  --text-muted: #7d89b8;
+  --accent: #8ab4f8;
+  --accent-strong: #5a8ef0;
+  --good: #3ddc84;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+}
+
+.container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.secondary {
+  color: var(--text-secondary);
+}
+
+input[type='text'] {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px;
+  outline: none;
+}
+
+input[type='text']:focus {
+  border-color: var(--accent-strong);
+}
+
+select {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  background: var(--accent-strong);
+  color: #0d0f1f;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.btn:hover {
+  background: var(--accent);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+code,
+pre {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+
+pre {
+  background: #0a0c1a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Icon/social picker widgets — shared by the homepage widget grid and the
+   README Creator, since both let you configure a Tech Stack or Social Links
+   block/widget through the same modal UI. */
+
+.icon-picker-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  min-height: 24px;
+}
+
+.icon-picker-preview img {
+  width: 22px;
+  height: 22px;
+}
+
+.social-picker-preview img {
+  height: 20px;
+  width: auto;
+}
+
+.icon-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 15, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 24px;
+}
+
+.icon-modal[hidden] {
+  display: none;
+}
+
+.icon-modal-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: min(720px, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 12px;
+}
+
+.icon-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.icon-modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.icon-modal-dialog input[type='text'] {
+  width: 100%;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  padding: 4px;
+  flex: 1;
+}
+
+.icon-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 6px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: center;
+}
+
+.icon-option:hover {
+  border-color: var(--accent);
+}
+
+.icon-option.selected {
+  border-color: var(--accent-strong);
+  background: rgba(90, 142, 240, 0.15);
+  color: var(--text-primary);
+}
+
+.icon-option img {
+  width: 32px;
+  height: 32px;
+}
+
+.icon-option.hidden-by-search {
+  display: none;
+}
+
+.icon-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.social-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+  padding: 4px;
+}
+
+.social-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.social-row-badge {
+  height: 24px;
+  width: 96px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.social-row input {
+  flex: 1;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}

@@ -1,0 +1,145 @@
+---
+---
+
+<section class="hero">
+  <div class="container">
+    <h1>Turn your GitHub activity into embeddable widgets</h1>
+    <p class="secondary lead">
+      Enter your GitHub username, pick a theme, and get six live, auto-updating SVG widgets — a
+      commit graph, a streak card, a top-languages card, a repo-stats card, an achievements card
+      with 30 earnable badges, and your top-contributed repo — ready to drop into your README or
+      personal site. Customize the accent color or hide specific languages below.
+    </p>
+
+    <form id="widget-form" class="control-bar" autocomplete="off">
+      <input
+        id="ghname-input"
+        type="text"
+        name="ghname"
+        placeholder="your-github-username"
+        required
+        pattern="(?:[a-zA-Z0-9]|-){1,39}"
+      />
+      <select id="theme-select" name="theme">
+        <option value="dark" selected>Dark theme</option>
+        <option value="light">Light theme</option>
+      </select>
+      <button type="submit" class="btn">Generate widgets</button>
+    </form>
+    <p id="form-hint" class="muted hint">Try it with any public GitHub username, e.g. <code>torvalds</code>.</p>
+
+    <details class="customize">
+      <summary>Customize colors &amp; languages</summary>
+      <div class="customize-grid">
+        <div class="customize-field">
+          <label class="customize-label">
+            <input type="checkbox" id="accent-enabled" />
+            Custom accent color
+          </label>
+          <input type="color" id="accent-input" value="#8ab4f8" disabled aria-label="Accent color" />
+        </div>
+        <div class="customize-field">
+          <label class="customize-label" for="hide-languages-input">Hide languages (Top Languages card)</label>
+          <input type="text" id="hide-languages-input" placeholder="e.g. HTML, CSS" />
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: 56px 0 24px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    margin: 0 0 16px;
+    max-width: 720px;
+  }
+
+  .lead {
+    max-width: 640px;
+    font-size: 16px;
+    margin: 0 0 32px;
+  }
+
+  .control-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  #ghname-input {
+    flex: 1 1 260px;
+  }
+
+  .hint {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  .hint code {
+    color: var(--accent);
+  }
+
+  .customize {
+    margin-top: 18px;
+    max-width: 640px;
+  }
+
+  .customize summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .customize summary:hover {
+    color: var(--accent);
+  }
+
+  .customize-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .customize-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .customize-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #accent-input {
+    width: 56px;
+    height: 34px;
+    padding: 2px;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  #accent-input:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  #hide-languages-input {
+    width: 100%;
+  }
+</style>

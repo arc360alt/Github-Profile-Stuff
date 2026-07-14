@@ -1,0 +1,63 @@
+---
+---
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a href="/" class="brand">
+      GitHub Profile Widgets
+    </a>
+    <nav class="nav-links">
+      <a href="/#widgets">Widgets</a>
+      <a href="/readme-creator">README Creator</a>
+      <a href="/#how-it-works">How it works</a>
+      <a href="https://github.com/settings/tokens" target="_blank" rel="noreferrer">Get a token</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 22px;
+  }
+
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .nav-links a:hover {
+    color: var(--accent);
+  }
+</style>
