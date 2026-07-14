@@ -75,10 +75,18 @@ npm run build     # production build (outputs dist/)
 npm run preview   # run the production build locally
 ```
 
-The build uses `@astrojs/node` in standalone mode. To deploy on Vercel,
-Netlify, or Cloudflare instead, swap the adapter in `astro.config.mjs` for
-the platform-specific one and set `GITHUB_TOKEN` as an environment variable
-there.
+The build uses `@astrojs/vercel`, so `vercel deploy` (or a Vercel Git
+integration) works out of the box — just set `GITHUB_TOKEN` under the
+project's Environment Variables in the Vercel dashboard, since `.env` is
+never uploaded. `npm run build` / `npm run preview` locally use this same
+adapter, producing a `.vercel/output` directory rather than a plain Node
+server; that's expected and is what `vercel dev` / `vercel deploy` consume.
+
+To self-host on your own server instead (Docker, a VPS, etc.), swap the
+adapter in `astro.config.mjs` for `@astrojs/node` (`npm install
+@astrojs/node`, `adapter: node({ mode: 'standalone' })`) — that produces a
+plain `dist/server/entry.mjs` you run with `node`. For Netlify or Cloudflare,
+swap in `@astrojs/netlify` or `@astrojs/cloudflare` the same way.
 
 ## Endpoints
 
