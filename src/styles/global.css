@@ -269,3 +269,305 @@ pre {
   padding: 8px 10px;
   font-size: 13px;
 }
+
+/* Block editor — shared by the Profile and Project README Creators */
+
+.block-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.block-card.drag-over {
+  border-color: var(--accent-strong);
+}
+
+.block-card.dragging {
+  opacity: 0.5;
+}
+
+.block-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.block-type-label {
+  font-weight: 700;
+  font-size: 13px;
+  flex: 1;
+}
+
+.block-card-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.block-card-actions button {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+}
+
+.block-card-actions button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.block-card-actions button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.block-card-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field input,
+.field select,
+.field textarea {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.range-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.range-field input[type='range'] {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 0;
+  accent-color: var(--accent-strong);
+}
+
+.range-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  min-width: 40px;
+  text-align: right;
+}
+
+.raw-preview {
+  white-space: pre-wrap;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  background: #0a0c1a;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+/* README Creator page layout — shared by the Profile and Project versions */
+
+.page-header {
+  padding: 48px 0 8px;
+}
+
+.page-header h1 {
+  font-size: clamp(26px, 3.6vw, 38px);
+  margin: 0 0 12px;
+}
+
+.page-header .lead {
+  max-width: 680px;
+  font-size: 15px;
+  margin: 0;
+}
+
+.toolbar {
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.toolbar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.toolbar-field input,
+.toolbar-field select {
+  min-width: 220px;
+}
+
+.editor-grid {
+  padding: 8px 0 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.editor-pane h2,
+.preview-header h2 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.block-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 120px;
+}
+
+.empty-state {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 28px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.preview-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tab-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.preview-surface {
+  display: none;
+}
+
+.preview-surface.visible {
+  display: block;
+}
+
+.preview-rendered {
+  min-height: 300px;
+  overflow-x: auto;
+}
+
+.preview-rendered img {
+  max-width: 100%;
+}
+
+.preview-markdown {
+  width: 100%;
+  min-height: 300px;
+  background: #0a0c1a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  padding: 16px;
+  resize: vertical;
+}
+
+.export-bar {
+  padding: 0 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.small {
+  font-size: 12px;
+}
+
+/* Widget-generator control bars — shared by the profile Hero and the homepage's Project Widgets section */
+
+.control-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.control-bar input[type='text'] {
+  flex: 1 1 260px;
+}
+
+.goal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.goal-field input[type='number'] {
+  width: 100px;
+}
+
+.lead-small {
+  max-width: 640px;
+  font-size: 14px;
+  margin: 0 0 16px;
+}

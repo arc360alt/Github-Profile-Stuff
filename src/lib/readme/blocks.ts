@@ -1,28 +1,9 @@
 import { DEFAULT_TECHSTACK_ICONS, WIDGETS, getWidget, type WidgetDef } from '../widgets';
-import { applyPlaceholders, escapeHtml } from './context';
+import { escapeHtml, scaledWidth, shieldsBadgeUrl, SIZE_FIELD } from '../blockShared';
+import { applyPlaceholders } from './context';
 import { skillIconGridWidth, skillIconImageUrl } from './skillIcons';
 import { decodeSocialEntries, getSocialPlatform, resolveSocialUrl, socialBadgeUrl } from './socials';
 import type { BlockType, FieldSchema, RenderContext } from './types';
-
-const SIZE_FIELD: FieldSchema = {
-  key: 'scale',
-  label: 'Size',
-  kind: 'range',
-  min: 40,
-  max: 160,
-  step: 10,
-};
-
-/** Scales a widget's natural pixel width by a `scale` field's percentage (defaults to 100%). */
-function scaledWidth(naturalWidth: number, scaleRaw: string | undefined): number {
-  const pct = Number(scaleRaw) || 100;
-  return Math.max(60, Math.round(naturalWidth * (pct / 100)));
-}
-
-function shieldsBadgeUrl(label: string, message: string, color: string, style: string): string {
-  const encode = (s: string) => s.trim().replace(/-/g, '--').replace(/\s+/g, '_');
-  return `https://img.shields.io/badge/${encode(label)}-${encode(message)}-${encode(color)}?style=${style}`;
-}
 
 // Tech Stack and Social Links have their own dedicated block types (with proper
 // pickers) below, so they're excluded from the generic embed dropdown — the

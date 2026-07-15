@@ -5,6 +5,7 @@ import Hero from '../components/Hero.astro';
 import Footer from '../components/Footer.astro';
 import WidgetPreview from '../components/WidgetPreview.astro';
 import { DEFAULT_TECHSTACK_ICONS, WIDGETS } from '../lib/widgets';
+import { PROJECT_WIDGETS, DEFAULT_STAR_GOAL } from '../lib/projectWidgets';
 ---
 
 <Layout
@@ -38,6 +39,57 @@ import { DEFAULT_TECHSTACK_ICONS, WIDGETS } from '../lib/widgets';
     <div class="readme-cta">
       <a href="/readme-creator" class="btn">Build your profile README →</a>
       <p class="muted small">Combine these widgets with headings, badges, and text using the README Creator.</p>
+    </div>
+  </section>
+
+  <section id="project-widgets" class="container widgets-section">
+    <h2>Project widgets</h2>
+    <p class="secondary lead-small">
+      Enter a repository as <code>owner/repo</code> to get six widgets for a project's README — stats,
+      star history, a star goal, contributors, commit activity, and the latest release.
+    </p>
+
+    <form id="project-widget-form" class="control-bar" autocomplete="off">
+      <input
+        id="repo-input"
+        type="text"
+        name="repo"
+        placeholder="owner/repo, e.g. facebook/react"
+        required
+        pattern="(?:[a-zA-Z0-9]|-){1,39}/(?:[a-zA-Z0-9._]|-){1,100}"
+      />
+      <select id="project-theme-select" name="theme">
+        <option value="dark" selected>Dark theme</option>
+        <option value="light">Light theme</option>
+      </select>
+      <label class="goal-field">
+        <span class="muted small">Star goal</span>
+        <input id="star-goal-input" type="number" min="1" value={DEFAULT_STAR_GOAL} />
+      </label>
+      <button type="submit" class="btn">Generate widgets</button>
+    </form>
+    <p class="muted small">Try it with any public repo, e.g. <code>facebook/react</code>.</p>
+
+    <div class="widget-grid">
+      {
+        PROJECT_WIDGETS.map((widget) => (
+          <WidgetPreview
+            id={widget.id}
+            title={widget.title}
+            description={widget.description}
+            path={widget.path}
+            width={widget.width}
+            height={widget.height}
+            scope="project"
+            needsGoal={widget.needsGoal}
+          />
+        ))
+      }
+    </div>
+
+    <div class="readme-cta">
+      <a href="/project-readme-creator" class="btn">Build a project README →</a>
+      <p class="muted small">Combine these widgets with headings, badges, and text using the Project README Creator.</p>
     </div>
   </section>
 
@@ -202,7 +254,16 @@ import { DEFAULT_TECHSTACK_ICONS, WIDGETS } from '../lib/widgets';
   const accentEnabled = document.getElementById('accent-enabled') as HTMLInputElement;
   const accentInput = document.getElementById('accent-input') as HTMLInputElement;
   const hideLanguagesInput = document.getElementById('hide-languages-input') as HTMLInputElement;
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-widget-card]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-widget-card][data-scope="profile"]'));
+
+  const DEFAULT_REPO = 'facebook/react';
+  const REPO_STORAGE_KEY = 'gh-widgets-repo';
+
+  const projectForm = document.getElementById('project-widget-form') as HTMLFormElement;
+  const repoInput = document.getElementById('repo-input') as HTMLInputElement;
+  const projectThemeSelect = document.getElementById('project-theme-select') as HTMLSelectElement;
+  const starGoalInput = document.getElementById('star-goal-input') as HTMLInputElement;
+  const projectCards = Array.from(document.querySelectorAll<HTMLElement>('[data-widget-card][data-scope="project"]'));
 
   const iconPicker = createIconPicker({
     modal: document.getElementById('rc-icon-modal') as HTMLElement,
@@ -300,6 +361,38 @@ import { DEFAULT_TECHSTACK_ICONS, WIDGETS } from '../lib/widgets';
     }
   }
 
+  function buildProjectSnippets(card: HTMLElement, title: string, repo: string, theme: string, goal: string) {
+    const path = card.dataset.path!;
+    const url = new URL(path, window.location.origin);
+    url.searchParams.set('repo', repo);
+    url.searchParams.set('theme', theme);
+    if (card.dataset.needsGoal === 'true' && goal) url.searchParams.set('goal', goal);
+
+    const alt = `${title} for ${repo}`;
+    const href = url.toString();
+    return {
+      href,
+      markdown: `![${alt}](${href})`,
+      html: `<img src="${href}" alt="${alt}" />`,
+    };
+  }
+
+  function renderProjects(repo: string, theme: string, goal: string) {
+    for (const card of projectCards) {
+      const title = card.querySelector('h3')?.textContent ?? 'Widget';
+      const { href, markdown, html } = buildProjectSnippets(card, title, repo, theme, goal);
+
+      const img = card.querySelector<HTMLImageElement>('[data-preview]');
+      if (img) img.src = href;
+
+      const codeEl = card.querySelector<HTMLElement>('[data-snippet]');
+      if (codeEl) codeEl.textContent = markdown;
+
+      card.dataset.markdown = markdown;
+      card.dataset.html = html;
+    }
+  }
+
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const username = usernameInput.value.trim();
@@ -382,4 +475,24 @@ import { DEFAULT_TECHSTACK_ICONS, WIDGETS } from '../lib/widgets';
   }
 
   render(initialUsername, currentCustomization());
+
+  projectForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const repo = repoInput.value.trim();
+    if (!repo) return;
+    localStorage.setItem(REPO_STORAGE_KEY, repo);
+    renderProjects(repo, projectThemeSelect.value, starGoalInput.value);
+  });
+
+  projectThemeSelect.addEventListener('change', () => {
+    renderProjects(repoInput.value.trim() || DEFAULT_REPO, projectThemeSelect.value, starGoalInput.value);
+  });
+
+  starGoalInput.addEventListener('input', () => {
+    renderProjects(repoInput.value.trim() || DEFAULT_REPO, projectThemeSelect.value, starGoalInput.value);
+  });
+
+  const initialRepo = localStorage.getItem(REPO_STORAGE_KEY) || DEFAULT_REPO;
+  repoInput.value = initialRepo;
+  renderProjects(initialRepo, projectThemeSelect.value, starGoalInput.value);
 </script>

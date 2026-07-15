@@ -1,19 +1,13 @@
 import type { RenderContext } from './types';
 
+export { escapeHtml } from '../blockShared';
+
 /** Replaces {{username}}, {{name}}, and {{bio}} tokens with live values from the loaded GitHub profile. */
 export function applyPlaceholders(text: string, ctx: RenderContext): string {
   return text
     .replaceAll('{{username}}', ctx.username || 'your-username')
     .replaceAll('{{name}}', ctx.name || ctx.username || 'Your Name')
     .replaceAll('{{bio}}', ctx.bio || 'Tell people a little about yourself here.');
-}
-
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 export interface GitHubPublicProfile {

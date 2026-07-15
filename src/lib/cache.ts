@@ -34,4 +34,5 @@ export const TTL = {
   ALL_TIME_STATS: 60 * 60 * 1000,
   PROFILE: 60 * 60 * 1000,
   STATIC: 24 * 60 * 60 * 1000,
+  REPO: 30 * 60 * 1000,
 } as const;

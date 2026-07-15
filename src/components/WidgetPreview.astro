@@ -10,9 +10,24 @@ interface Props {
   defaultIcons?: string;
   multiImage?: boolean;
   configType?: 'icons' | 'socials';
+  scope?: 'profile' | 'project';
+  needsGoal?: boolean;
 }
 
-const { id, title, description, path, width, height, noGhname, defaultIcons, multiImage, configType } = Astro.props;
+const {
+  id,
+  title,
+  description,
+  path,
+  width,
+  height,
+  noGhname,
+  defaultIcons,
+  multiImage,
+  configType,
+  scope = 'profile',
+  needsGoal,
+} = Astro.props;
 ---
 
 <div
@@ -24,6 +39,8 @@ const { id, title, description, path, width, height, noGhname, defaultIcons, mul
   data-default-icons={defaultIcons}
   data-multi-image={multiImage ? 'true' : undefined}
   data-config-type={configType}
+  data-scope={scope}
+  data-needs-goal={needsGoal ? 'true' : undefined}
 >
   <div class="widget-header">
     <h3>{title}</h3>

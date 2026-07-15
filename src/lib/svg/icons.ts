@@ -8,7 +8,9 @@ export type IconKey =
   | 'pullRequest'
   | 'merge'
   | 'eye'
-  | 'people';
+  | 'people'
+  | 'tag'
+  | 'issue';
 
 export const FLAME_PATH =
   'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z';
@@ -19,6 +21,8 @@ export const REPO_PATH = 'M4 3h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7l-3-3V5a2 2 0 
 export const PEOPLE_PATH =
   'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm8-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2 19c0-3.3 2.7-6 6-6s6 2.7 6 6H2zm12.5 0c-.1-2-.9-3.8-2.1-5.2.6-.2 1.2-.3 1.9-.3 3 0 5.5 2.4 5.7 5.5h-5.5z';
 export const BOLT_PATH = 'M13 2 4 14h6l-1 8 9-12h-6l1-8z';
+export const TAG_PATH =
+  'M11.5 3H5a2 2 0 0 0-2 2v6.5a2 2 0 0 0 .59 1.41l8 8a2 2 0 0 0 2.82 0l6.5-6.5a2 2 0 0 0 0-2.82l-8-8A2 2 0 0 0 11.5 3z';
 
 /** Renders icon markup assuming a 24x24 viewBox; wrap in a nested <svg viewBox="0 0 24 24">. */
 export function renderIcon(key: IconKey, color: string, strokeWidth = 1.8): string {
@@ -43,6 +47,10 @@ export function renderIcon(key: IconKey, color: string, strokeWidth = 1.8): stri
       return `<circle cx="6" cy="6" r="2.4" fill="none" stroke="${color}" stroke-width="${strokeWidth}" /><circle cx="18" cy="18" r="2.4" fill="none" stroke="${color}" stroke-width="${strokeWidth}" /><path d="M6 8.4V12a3 3 0 0 0 3 3h4.5" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" /><line x1="18" y1="15.6" x2="18" y2="9" stroke="${color}" stroke-width="${strokeWidth}" />`;
     case 'eye':
       return `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linejoin="round" /><circle cx="12" cy="12" r="3" fill="${color}" />`;
+    case 'tag':
+      return `<path d="${TAG_PATH}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linejoin="round" /><circle cx="8" cy="8" r="1.4" fill="${color}" />`;
+    case 'issue':
+      return `<circle cx="12" cy="12" r="9" fill="none" stroke="${color}" stroke-width="${strokeWidth}" /><circle cx="12" cy="12" r="3" fill="${color}" />`;
     default:
       return '';
   }
