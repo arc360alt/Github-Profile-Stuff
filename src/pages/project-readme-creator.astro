@@ -81,6 +81,7 @@ import { PROJECT_TEMPLATES } from '../lib/project-readme/templates';
   import { getProjectBlockType } from '../lib/project-readme/blocks';
   import { getProjectTemplate } from '../lib/project-readme/templates';
   import { fetchPublicRepo } from '../lib/project-readme/context';
+  import { joinMarkdownBlocks } from '../lib/blockShared';
   import type { ProjectBlockInstance } from '../lib/project-readme/types';
   import type { FieldSchema } from '../lib/project-readme/types';
 
@@ -198,7 +199,12 @@ import { PROJECT_TEMPLATES } from '../lib/project-readme/templates';
     const html = blocks.map((b) => getProjectBlockType(b.typeId).toHtml(b.data, ctx)).join('\n');
     previewRendered.innerHTML = html || '<p class="muted">Your preview will appear here.</p>';
 
-    const markdown = blocks.map((b) => getProjectBlockType(b.typeId).toMarkdown(b.data, ctx)).join('\n\n');
+    const markdown = joinMarkdownBlocks(
+      blocks.map((b) => {
+        const type = getProjectBlockType(b.typeId);
+        return { markdown: type.toMarkdown(b.data, ctx), inline: type.inline };
+      }),
+    );
     previewMarkdown.value = markdown;
   }
 

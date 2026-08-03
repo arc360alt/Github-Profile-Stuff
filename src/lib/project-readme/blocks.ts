@@ -176,6 +176,7 @@ export const PROJECT_BLOCK_TYPES: ProjectBlockType[] = [
     id: 'badge',
     label: 'Badge',
     description: 'A shields.io-style badge, e.g. for license or build status.',
+    inline: true,
     fields: [
       { key: 'label', label: 'Label', kind: 'text', placeholder: 'license' },
       { key: 'message', label: 'Message', kind: 'text', placeholder: 'MIT' },

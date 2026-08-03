@@ -268,6 +268,7 @@ export const BLOCK_TYPES: BlockType[] = [
     id: 'badge',
     label: 'Badge',
     description: 'A shields.io-style badge, e.g. for a tech stack or status.',
+    inline: true,
     fields: [
       { key: 'label', label: 'Label', kind: 'text', placeholder: 'React' },
       { key: 'message', label: 'Message', kind: 'text', placeholder: '18' },

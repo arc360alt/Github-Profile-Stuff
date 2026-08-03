@@ -18,6 +18,8 @@ export interface ProjectBlockType {
   defaultData: () => Record<string, string>;
   toMarkdown: (data: Record<string, string>, ctx: ProjectContext) => string;
   toHtml: (data: Record<string, string>, ctx: ProjectContext) => string;
+  /** True for small blocks (e.g. Badge) meant to flow inline with adjacent inline blocks instead of each getting its own paragraph. */
+  inline?: boolean;
 }
 
 export interface ProjectBlockInstance {

@@ -114,6 +114,7 @@ import { TEMPLATES } from '../lib/readme/templates';
   import { createIconPicker } from '../lib/readme/iconPicker';
   import { createSocialPicker } from '../lib/readme/socialPicker';
   import { SOCIAL_PLATFORMS, decodeSocialEntries, socialBadgeUrl } from '../lib/readme/socials';
+  import { joinMarkdownBlocks } from '../lib/blockShared';
   import type { BlockInstance } from '../lib/readme/types';
   import type { FieldSchema } from '../lib/readme/types';
 
@@ -275,7 +276,12 @@ import { TEMPLATES } from '../lib/readme/templates';
     const html = blocks.map((b) => getBlockType(b.typeId).toHtml(b.data, ctx)).join('\n');
     previewRendered.innerHTML = html || '<p class="muted">Your preview will appear here.</p>';
 
-    const markdown = blocks.map((b) => getBlockType(b.typeId).toMarkdown(b.data, ctx)).join('\n\n');
+    const markdown = joinMarkdownBlocks(
+      blocks.map((b) => {
+        const type = getBlockType(b.typeId);
+        return { markdown: type.toMarkdown(b.data, ctx), inline: type.inline };
+      }),
+    );
     previewMarkdown.value = markdown;
   }
 
