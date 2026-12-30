@@ -1,9 +1,5 @@
 import { cached, TTL } from './cache';
-import { GitHubApiError } from './github';
-
-function githubToken(): string | undefined {
-  return import.meta.env.GITHUB_TOKEN;
-}
+import { GitHubApiError, githubToken } from './github';
 
 function restHeaders(accept = 'application/vnd.github+json'): Record<string, string> {
   const headers: Record<string, string> = {

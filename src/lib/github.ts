@@ -86,8 +86,27 @@ export interface AchievementStats {
   accountCreatedAt: string;
 }
 
-function githubToken(): string | undefined {
-  return import.meta.env.GITHUB_TOKEN;
+/**
+ * Resolve the GitHub token at *runtime*.
+ *
+ * `import.meta.env.X` is statically inlined by Vite at build time, so a token
+ * that was rotated/expired after the last build would keep being sent forever
+ * (→ permanent 401s). Prefer `process.env`, which is read per request on the
+ * server, and fall back to the build-time value for local dev. The value is
+ * also sanitized: stray whitespace, surrounding quotes, or an accidental
+ * `GITHUB_TOKEN=` / `Bearer ` prefix pasted into a dashboard all cause 401s.
+ */
+export function githubToken(): string | undefined {
+  const runtime = typeof process !== 'undefined' ? process.env?.GITHUB_TOKEN : undefined;
+  const raw = runtime || import.meta.env.GITHUB_TOKEN;
+  if (!raw) return undefined;
+  const token = raw
+    .trim()
+    .replace(/^GITHUB_TOKEN\s*=\s*/i, '')
+    .replace(/^["']|["']$/g, '')
+    .replace(/^(bearer|token)\s+/i, '')
+    .trim();
+  return token || undefined;
 }
 
 function assertToken(): string {
@@ -112,6 +131,12 @@ async function graphql<T>(query: string, variables: Record<string, unknown>): Pr
     body: JSON.stringify({ query, variables }),
   });
 
+  if (res.status === 401) {
+    throw new GitHubApiError(
+      'GitHub rejected GITHUB_TOKEN (401) — it is invalid, expired or revoked. Generate a new token and redeploy.',
+      401,
+    );
+  }
   if (!res.ok) {
     throw new GitHubApiError(`GitHub GraphQL request failed (${res.status})`, res.status);
   }
