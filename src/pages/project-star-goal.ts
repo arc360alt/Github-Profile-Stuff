@@ -5,7 +5,7 @@ import { DEFAULT_STAR_GOAL } from '../lib/projectWidgets';
 import { renderStarGoalCardSVG } from '../lib/svg/starGoalCard';
 import { errorCard } from '../lib/svg/shared';
 import { resolveTheme } from '../lib/theme';
-import { svgResponse } from '../lib/response';
+import { svgResponse, svgErrorResponse } from '../lib/response';
 
 function parseGoal(raw: string | null): number {
   const parsed = Number(raw);
@@ -23,6 +23,6 @@ export const GET: APIRoute = async ({ url }) => {
     return svgResponse(svg);
   } catch (err) {
     const message = err instanceof GitHubApiError ? err.message : 'Unexpected server error';
-    return svgResponse(errorCard(500, 170, theme, message));
+    return svgErrorResponse(errorCard(500, 170, theme, message));
   }
 };

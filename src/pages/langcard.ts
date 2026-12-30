@@ -3,7 +3,7 @@ import { GitHubApiError, getTopLanguages, parseHideList, safeGetUsername } from 
 import { renderLangCardSVG } from '../lib/svg/langCard';
 import { errorCard } from '../lib/svg/shared';
 import { resolveTheme } from '../lib/theme';
-import { svgResponse } from '../lib/response';
+import { svgResponse, svgErrorResponse } from '../lib/response';
 
 export const GET: APIRoute = async ({ url }) => {
   const theme = resolveTheme(url.searchParams.get('theme'), url.searchParams.get('accent'));
@@ -18,6 +18,6 @@ export const GET: APIRoute = async ({ url }) => {
     const message = err instanceof GitHubApiError ? err.message : 'Unexpected server error';
     // Always 200: this is an <img src>, and browsers render nothing but a
     // broken-image icon for non-2xx responses regardless of body content.
-    return svgResponse(errorCard(420, 260, theme, message));
+    return svgErrorResponse(errorCard(420, 260, theme, message));
   }
 };

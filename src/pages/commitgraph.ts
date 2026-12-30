@@ -3,7 +3,7 @@ import { GitHubApiError, getLastNDaysContributions, safeGetUsername } from '../l
 import { renderCommitGraphSVG } from '../lib/svg/commitGraph';
 import { errorCard } from '../lib/svg/shared';
 import { resolveTheme } from '../lib/theme';
-import { svgResponse } from '../lib/response';
+import { svgResponse, svgErrorResponse } from '../lib/response';
 
 function clampDays(raw: string | null): number {
   const parsed = Number(raw);
@@ -24,6 +24,6 @@ export const GET: APIRoute = async ({ url }) => {
     const message = err instanceof GitHubApiError ? err.message : 'Unexpected server error';
     // Always 200: this is an <img src>, and browsers render nothing but a
     // broken-image icon for non-2xx responses regardless of body content.
-    return svgResponse(errorCard(860, 300, theme, message));
+    return svgErrorResponse(errorCard(860, 300, theme, message));
   }
 };

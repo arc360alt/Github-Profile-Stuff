@@ -3,7 +3,7 @@ import { cached, TTL } from '../lib/cache';
 import { isValidSkillIcon, skillIconImageUrl } from '../lib/readme/skillIcons';
 import { errorCard } from '../lib/svg/shared';
 import { resolveTheme } from '../lib/theme';
-import { svgResponse } from '../lib/response';
+import { svgResponse, svgErrorResponse } from '../lib/response';
 
 function parseIcons(url: URL): string[] {
   return (url.searchParams.get('icons') ?? '')
@@ -23,14 +23,14 @@ export const GET: APIRoute = async ({ url }) => {
   const icons = parseIcons(url);
 
   if (icons.length === 0) {
-    return svgResponse(
+    return svgErrorResponse(
       errorCard(600, 160, theme, 'Add ?icons=js,ts,react,docker,... to display a tech stack.'),
     );
   }
 
   const invalid = icons.filter((name) => !isValidSkillIcon(name));
   if (invalid.length > 0) {
-    return svgResponse(
+    return svgErrorResponse(
       errorCard(600, 160, theme, `Unknown icon${invalid.length > 1 ? 's' : ''}: ${invalid.join(', ')}`),
     );
   }
@@ -46,7 +46,7 @@ export const GET: APIRoute = async ({ url }) => {
     });
     return svgResponse(svg);
   } catch {
-    return svgResponse(
+    return svgErrorResponse(
       errorCard(600, 160, theme, "Couldn't load icons from skillicons.dev — try again shortly."),
     );
   }

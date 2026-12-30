@@ -4,7 +4,7 @@ import { getCommitActivity, safeGetRepoSlug } from '../lib/githubRepo';
 import { renderCommitActivityCardSVG } from '../lib/svg/commitActivityCard';
 import { errorCard } from '../lib/svg/shared';
 import { resolveTheme } from '../lib/theme';
-import { svgResponse } from '../lib/response';
+import { svgResponse, svgErrorResponse } from '../lib/response';
 
 export const GET: APIRoute = async ({ url }) => {
   const theme = resolveTheme(url.searchParams.get('theme'), url.searchParams.get('accent'));
@@ -21,6 +21,6 @@ export const GET: APIRoute = async ({ url }) => {
     return svgResponse(svg);
   } catch (err) {
     const message = err instanceof GitHubApiError ? err.message : 'Unexpected server error';
-    return svgResponse(errorCard(860, 280, theme, message));
+    return svgErrorResponse(errorCard(860, 280, theme, message));
   }
 };
